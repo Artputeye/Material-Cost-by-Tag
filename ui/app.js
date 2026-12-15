@@ -108,7 +108,17 @@ function calculateRowCalculations(tr) {
   const wastePercent = parseFloat(tr.querySelector('.waste-input').value) || 0;
   const taxPercent = parseFloat(tr.querySelector('.tax-input').value) || 0;
 
-  const rowWeightTotal = qty * factor * weightPerUnit;
+  const totalQty = qty * factor;
+  const totalQtyInput = tr.querySelector('.total-qty-input');
+  if (totalQtyInput) {
+    totalQtyInput.value = totalQty.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    totalQtyInput.setAttribute('data-raw-value', totalQty);
+  }
+
+  const rowWeightTotal = totalQty * weightPerUnit;
   const rowWeightInput = tr.querySelector('.row-weight-input');
   if (rowWeightInput) {
     rowWeightInput.value = rowWeightTotal > 0 ? rowWeightTotal.toLocaleString('en-US', {
@@ -203,13 +213,14 @@ function createRow(data = {}) {
     </td>
     <td><input type="text" class="input-control tag-input" value="${tagName}" readonly tabindex="-1" style="background-color: #f8fafc; color: #334155; font-weight: 600; cursor: not-allowed;" /></td>
     <td><input type="text" class="input-control desc-input" value="${data.description || tagName}"></td>
+    <td><input type="number" step="0.1" class="input-control text-right factor-input" value="${formatNum(data.factor ?? 1.0)}"></td>
     <td><input type="number" step="any" class="input-control text-right qty-input" value="${initialQty}" /></td>
+    <td><input type="text" class="input-control text-right total-qty-input" value="" readonly tabindex="-1" style="background-color: #f1f5f9; color: #334155; font-weight: 600; cursor: not-allowed;" /></td>
     <td>
       <select class="input-control unit-select text-center" style="font-weight: 600; color: #334155;">
         ${unitOptionsHtml}
       </select>
     </td>
-    <td><input type="number" step="0.1" class="input-control text-right factor-input" value="${formatNum(data.factor ?? 1.0)}"></td>
     <td><input type="number" step="0.01" class="input-control text-right weight-unit-input" value="${formatNum(data.weightUnit)}"></td>
     <td><input type="text" class="input-control text-right row-weight-input" value="" readonly tabindex="-1" style="background-color: #f1f5f9; color: #334155; font-weight: 600; cursor: not-allowed;" /></td>
     <td><input type="number" step="0.01" class="input-control text-right cost-input" value="${formatNum(data.unitCost)}"></td>
@@ -371,6 +382,7 @@ function getFormData() {
       input: tr.querySelector('.unit-select').value,
       quantity: parseFloat(tr.querySelector('.qty-input').value) || 0,
       factor: factorVal !== '' ? parseFloat(factorVal) : 1.0,
+      totalQuantity: (parseFloat(tr.querySelector('.qty-input').value) || 0) * (factorVal !== '' ? parseFloat(factorVal) : 1.0),
       weightUnit: parseFloat(tr.querySelector('.weight-unit-input').value) || 0,
       weightTotal: parseFloat(rowWeightInput ? rowWeightInput.getAttribute('data-raw-weight') : 0) || 0,
       unitCost: parseFloat(tr.querySelector('.cost-input').value) || 0,

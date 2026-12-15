@@ -61,6 +61,7 @@ module MaterialCostByTag
             'unit'        => unit_val,
             'input'       => unit_val,
             'factor'      => item['factor'].to_f,
+            'totalQuantity' => item['quantity'].to_f * item['factor'].to_f,
             'weightUnit'  => item['weightUnit'].to_f,
             'weightTotal' => item['weightTotal'].to_f,
             'unitCost'    => item['unitCost'].to_f,

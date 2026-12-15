@@ -16,7 +16,7 @@ module MaterialCostByTag
       File.open(file_path, "w:UTF-8") do |file|
         file.write("\xEF\xBB\xBF") # UTF-8 BOM
         file.puts [
-          'Tag', 'Description', 'Quantity', 'Unit', 'Factor', 
+          'Tag', 'Description', 'Factor', 'Quantity', 'Total Quantity', 'Unit',
           'Weight/Unit', 'Weight Total (kg)', 
           'Unit Cost', 'Waste%', 'Tax%', 'Cost'
         ].join(',')
@@ -26,9 +26,10 @@ module MaterialCostByTag
           row = [
             escape_csv(item['tag']),
             escape_csv(item['description']),
-            item['quantity'].to_f,
-            escape_csv(unit_val),
             item['factor'].to_f,
+            item['quantity'].to_f,
+            item['quantity'].to_f * item['factor'].to_f,
+            escape_csv(unit_val),
             item['weightUnit'].to_f,
             item['weightTotal'].to_f,
             item['unitCost'].to_f,
